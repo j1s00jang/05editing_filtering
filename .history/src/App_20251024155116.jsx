@@ -1,0 +1,69 @@
+import { useState } from "react";
+import Header from "./components/Header.jsx";
+import Footer from "./components/Footer.jsx";
+import BookGrid from "./components/BookGrid.jsx";
+import "./index.css";
+import "./App.css";
+
+function App() {
+    const [books, setBooks] = useState([]);
+    const [editingBook, setEditingBook] = useState(null);
+
+    const addBook = (newBook) => {
+        setBooks([...books, newBook]);
+    };
+
+    const selectBook = (bookIndex) => {
+        setBooks(
+            books.map((book, index) => ({
+                ...book,
+                selected: index === bookIndex ? !book.selected : false,
+            }))
+        );
+    };
+
+    const deleteSelectedBook = () => {
+        setBooks(books.filter((book) => !book.selected));
+    };
+
+    const getSelectedBook = () => {
+        return books.find((book) => book.selected);
+    };
+
+    const handleEditBook = () => {
+        const selectedBook = getSelectedBook();
+        if (selectedBook) {
+            setEditingBook(selectedBook);
+            // Edit 모달 열기
+            const modal = document.querySelector("dialog");
+            if (modal) {
+                modal.showModal();
+            }
+        }
+    };
+
+    const updateBook = (updatedBook) => {
+        setBooks(books.map((book, index) => 
+            book.selected ? { ...updatedBook, selected: true } : book
+        ));
+        setEditingBook(null);
+    };
+
+    return (
+        <div>
+            <Header />
+            <main>
+                <BookGrid
+                    books={books}
+                    onAddBook={addBook}
+                    onSelectBook={selectBook}
+                    onDeleteSelected={deleteSelectedBook}
+                    onEditBook={handleEditBook}
+                />
+            </main>
+            <Footer />
+        </div>
+    );
+}
+
+export default App;

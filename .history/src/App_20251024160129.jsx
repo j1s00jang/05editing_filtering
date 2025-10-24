@@ -1,0 +1,113 @@
+import { useState, useEffect } from "react";
+import Header from "./components/Header.jsx";
+import Footer from "./components/Footer.jsx";
+import BookGrid from "./components/BookGrid.jsx";
+import "./index.css";
+import "./App.css";
+
+function App() {
+    // 로컬 스토리지에서 책 데이터 로드
+    const loadBooksFromStorage = () => {
+        try {
+            const storedBooks = localStorage.getItem('books');
+            return storedBooks ? JSON.parse(storedBooks) : [];
+        } catch (error) {
+            console.error('Error loading books from localStorage:', error);
+            return [];
+        }
+    };
+
+    const [books, setBooks] = useState(loadBooksFromStorage);
+    const [editingBook, setEditingBook] = useState(null);
+    const [filteredBooks, setFilteredBooks] = useState([]);
+    const [selectedPublisher, setSelectedPublisher] = useState("All");
+
+    // 로컬 스토리지에 책 데이터 저장
+    const saveBooksToStorage = (booksToSave) => {
+        try {
+            localStorage.setItem('books', JSON.stringify(booksToSave));
+        } catch (error) {
+            console.error('Error saving books to localStorage:', error);
+        }
+    };
+
+    const addBook = (newBook) => {
+        setBooks([...books, newBook]);
+    };
+
+    const selectBook = (bookIndex) => {
+        setBooks(
+            books.map((book, index) => ({
+                ...book,
+                selected: index === bookIndex ? !book.selected : false,
+            }))
+        );
+    };
+
+    const deleteSelectedBook = () => {
+        setBooks(books.filter((book) => !book.selected));
+    };
+
+    const getSelectedBook = () => {
+        return books.find((book) => book.selected);
+    };
+
+    const handleEditBook = () => {
+        const selectedBook = getSelectedBook();
+        if (selectedBook) {
+            setEditingBook(selectedBook);
+            // Edit 모달 열기
+            const modal = document.querySelector("dialog");
+            if (modal) {
+                modal.showModal();
+            }
+        }
+    };
+
+    const updateBook = (updatedBook) => {
+        setBooks(
+            books.map((book, index) =>
+                book.selected ? { ...updatedBook, selected: true } : book
+            )
+        );
+        setEditingBook(null);
+    };
+
+    const handleFilterChange = (publisher) => {
+        setSelectedPublisher(publisher);
+        if (publisher === "All") {
+            setFilteredBooks(books);
+        } else {
+            setFilteredBooks(
+                books.filter((book) => book.publisher === publisher)
+            );
+        }
+    };
+
+    // books가 변경될 때마다 필터링된 책 목록 업데이트
+    useEffect(() => {
+        handleFilterChange(selectedPublisher);
+    }, [books]);
+
+    return (
+        <div>
+            <Header />
+            <main>
+                <BookGrid
+                    books={filteredBooks.length > 0 ? filteredBooks : books}
+                    allBooks={books}
+                    onAddBook={addBook}
+                    onSelectBook={selectBook}
+                    onDeleteSelected={deleteSelectedBook}
+                    onEditBook={handleEditBook}
+                    onUpdateBook={updateBook}
+                    editingBook={editingBook}
+                    onFilterChange={handleFilterChange}
+                />
+            </main>
+            <Footer />
+        </div>
+    );
+}
+
+export default App;
